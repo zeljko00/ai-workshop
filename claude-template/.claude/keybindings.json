@@ -1,0 +1,39 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+
+  "// note": "This file normally lives at ~/.claude/keybindings.json (user-level only).",
+  "// docs": "https://docs.claude.com/en/docs/claude-code/keybindings",
+
+  "bindings": [
+    {
+      "context": "Chat",
+      "bindings": {
+        "ctrl+enter":      "chat:submit",
+        "ctrl+j":          "chat:newline",
+        "ctrl+x ctrl+e":   "chat:externalEditor",
+        "ctrl+x ctrl+k":   "chat:killAgents",
+        "meta+p":          "chat:modelPicker",
+        "meta+t":          "chat:thinkingToggle",
+        "meta+f":          "chat:fastMode",
+        "meta+m":          "chat:cycleMode",
+        "ctrl+u":          null
+      }
+    },
+    {
+      "context": "Global",
+      "bindings": {
+        "ctrl+t":          "app:toggleTodos",
+        "ctrl+r":          "app:toggleTranscript"
+      }
+    },
+    {
+      "context": "Autocomplete",
+      "bindings": {
+        "tab":             "autocomplete:accept",
+        "escape":          "autocomplete:dismiss",
+        "ctrl+n":          "autocomplete:next",
+        "ctrl+p":          "autocomplete:previous"
+      }
+    }
+  ]
+}

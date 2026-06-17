@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-mcp.json",
+
+  // ── Project-scope MCP servers for Claude Code ───────────────────────────
+  // This file lives at the REPOSITORY ROOT (not inside .claude/).
+  // Claude Code reads it on startup and asks the user to trust it first run.
+  //
+  // ── Format (per https://docs.claude.com/en/docs/claude-code/mcp) ────────
+  //   "mcpServers": { "<name>": { … } }
+  //   "type":  "stdio" | "sse" | "http"
+  //   stdio:   "command", "args", "env"
+  //   http/sse:"url", "headers", "timeout"
+  //   Env expansion: ${VAR} (required) | ${VAR:-default} (optional)
+  //   $CLAUDE_PROJECT_DIR is exported automatically.
+  //
+  // ── Default policy ──────────────────────────────────────────────────────
+  // The TTCDev MCP gateway below is the COMPANY DEFAULT. It fronts all the
+  // internal MCP servers via the registry — you don't need direct connections.
+  // The block at the bottom is a reference of every transport variant you
+  // might want to add (npx, uvx, docker, http, sse, oauth) plus the legacy
+  // direct-connect servers — uncomment whichever you need.
+
+  "mcpServers": {
+
+    // ── TTCDev MCP Gateway (default — company-standard) ─────────────────
+    "ttcdev-mcp-gateway": {
+      "type": "http",
+      "url": "https://ttintelligence.tttech.com:8001/api/mcp-gateway",
+      "gallery": "https://mcp-server-registry.data.swedencentral.azure-apicenter.ms/workspaces/default",
+      "version": "2025-01-01"
+    }
+
+    // ── Transport reference (uncomment any to enable) ───────────────────
+    //
+    // (A) STDIO via npx — Node packages, no global install
+    /*
+    ,"filesystem": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "${CLAUDE_PROJECT_DIR}/src",
+        "${CLAUDE_PROJECT_DIR}/docs"
+      ]
+    }
+    */
+    //
+    // (B) STDIO via uvx — Python packages via uv, isolated venv
+    /*
+    ,"fetch": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "env": { "ALLOW_LIST": "https://docs.anthropic.com,https://github.com" }
+    }
+    */
+    //
+    // (C) STDIO via Docker — sandboxed external server
+    /*
+    ,"github": {
+      "type": "stdio",
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm",
+        "-e", "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "ghcr.io/github/github-mcp-server"
+      ],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}" }
+    }
+    */
+    //
+    // (D) STDIO — local Python module (monorepo / internal dev)
+    /*
+    ,"local-dev": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "python", "-m", "my_mcp_server.main"],
+      "env": { "DB_URL": "postgresql://localhost/devdb" }
+    }
+    */
+    //
+    // (E) HTTP — modern remote transport (preferred for SaaS)
+    /*
+    ,"context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
+    }
+    */
+    //
+    // (F) HTTP with bearer auth
+    /*
+    ,"internal-api": {
+      "type": "http",
+      "url": "https://mcp.internal.example.com/mcp",
+      "headers": { "Authorization": "Bearer ${INTERNAL_MCP_TOKEN}" },
+      "timeout": 60000
+    }
+    */
+    //
+    // (G) SSE — legacy remote transport (only when HTTP isn't offered)
+    /*
+    ,"legacy-sse": {
+      "type": "sse",
+      "url": "http://mcp.example.com:8080/sse",
+      "headers": { "X-Tenant": "ttcontrol" }
+    }
+    */
+    //
+    // (H) HTTP with OAuth (PKCE flow handled by Claude Code)
+    /*
+    ,"linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/sse",
+      "oauth": {
+        "clientId": "lin_oauth_xxxxxxxx",
+        "callbackPort": 8765,
+        "scopes": "read write"
+      }
+    }
+    */
+
+    // ── Legacy direct-connect TTTech servers (gateway already exposes these) ──
+    //
+    /*
+    ,"bitbucket": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "--input-type=module",
+        "-e",
+        "import { BitbucketServer } from 'file:///path/to/bitbucket-server-mcp-server/build/index.js'; new BitbucketServer().run();"
+      ],
+      "env": {
+        "BITBUCKET_URL": "https://git.tttech.com",
+        "BITBUCKET_TOKEN": "${BITBUCKET_TOKEN}",
+        "BITBUCKET_READ_ONLY": "true"
+      }
+    }
+    */
+    //
+    /*
+    ,"atlassian": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": ["mcp-atlassian"],
+      "env": {
+        "CONFLUENCE_URL": "https://tttech.atlassian.net/wiki",
+        "CONFLUENCE_USERNAME": "first.last@ttcontrol.com",
+        "CONFLUENCE_API_TOKEN": "${CONFLUENCE_API_TOKEN}",
+        "JIRA_URL": "https://tttech.atlassian.net",
+        "JIRA_USERNAME": "first.last@ttcontrol.com",
+        "JIRA_API_TOKEN": "${JIRA_API_TOKEN}"
+      }
+    }
+    */
+  }
+}

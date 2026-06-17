@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+
+  // Personal overrides — copy to .claude/settings.local.json (gitignored).
+  // Anything in this file wins over .claude/settings.json for YOUR machine.
+
+  "model": "opus",
+  "outputStyle": "Explanatory",
+  "alwaysThinkingEnabled": true,
+
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(docker:*)",
+      "Bash(kubectl get:*)"
+    ]
+  },
+
+  "env": {
+    "DEBUG": "1"
+  }
+}

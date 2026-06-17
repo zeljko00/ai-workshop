@@ -1,0 +1,45 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  "model":       "github-copilot/claude-sonnet-4.6",
+  "small_model": "github-copilot/gpt-4o-mini",
+
+  "theme":      "nord",
+  "share":      "disabled",
+  "autoupdate": true,
+
+  "permission": {
+    "edit":     "ask",
+    "webfetch": "allow",
+    "bash": {
+      "*":              "ask",
+      "git status":     "allow",
+      "git log *":      "allow",
+      "git diff *":     "allow",
+      "git add *":      "allow",
+      "git commit *":   "allow",
+      "git push *":     "ask",
+      "ls *":           "allow",
+      "cat *":          "allow",
+      "find *":         "allow",
+      "grep *":         "allow",
+      "head *":         "allow",
+      "tail *":         "allow",
+      "npm test*":      "allow",
+      "npm run lint*":  "allow",
+      "npm run build*": "ask",
+      "pytest *":       "allow",
+      "uv run *":       "allow",
+      "rm -rf *":       "deny",
+      "sudo *":         "deny"
+    }
+  },
+
+  "mcp": {
+    "ttcdev-mcp-gateway": {
+      "type":    "remote",
+      "url":     "https://ttintelligence.tttech.com:8001/api/mcp-gateway",
+      "enabled": true
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+	"servers": {
+		"ttcdev-mcp-gateway": {
+			"type": "http",
+			"url": "https://ttintelligence.tttech.com:8001/api/mcp-gateway",
+			"gallery": "https://mcp-server-registry.data.swedencentral.azure-apicenter.ms/workspaces/default",
+			"version": "2025-01-01"
+		}
+	},
+	"inputs": []
+}

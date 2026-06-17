@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Dependencies for OpenCode plugins and custom tools",
+  "dependencies": { "@opencode-ai/plugin": "latest" },
+  "devDependencies": { "@opencode-ai/sdk": "latest", "typescript": "latest" }
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+
+    "ttcdev-mcp-gateway": {
+      "type": "http",
+      "url": "https://ttintelligence.tttech.com:8001/api/mcp-gateway"
+    }
+  }
+}

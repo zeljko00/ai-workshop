@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+
+  // ── Model & reasoning ────────────────────────────────────────────────
+  // Aliases: "default", "sonnet", "opus", "haiku", "sonnet[1m]", "opus[1m]",
+  //          "opusplan" (Opus in plan mode, Sonnet to execute).
+  // Run /model in-session to switch ad-hoc; this is the persistent default.
+  "model": "claude-sonnet-4-6",
+  "effortLevel": "medium",
+  "alwaysThinkingEnabled": false,
+
+  // ── Output & UI ───────────────────────────────────────────────────────
+  // Built-in styles: "Default", "Explanatory", "Learning". Custom styles
+  // live in .claude/output-styles/*.md and are picked by `name:` frontmatter.
+  "outputStyle": "Default",
+  "editorMode": "emacs",
+  "spinnerTipsEnabled": true,
+  "includeCoAuthoredBy": false,
+
+  // ── Environment variables ─────────────────────────────────────────────
+  // Injected into every tool call. Useful for build flags, feature toggles,
+  // and pointing tools at the right runtime.
+  "env": {
+    "NODE_ENV": "development",
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "0"
+  },
+
+  // ── Memory ────────────────────────────────────────────────────────────
+  // Auto-memory lets Claude write its own notes between sessions. Disable
+  // here to keep the repo deterministic, or leave on for individual learning.
+  "autoMemoryEnabled": true,
+  "claudeMdExcludes": [
+    "node_modules/**/CLAUDE.md",
+    "vendor/**/CLAUDE.md"
+  ],
+
+  // ── Permissions ───────────────────────────────────────────────────────
+  // Rule grammar:
+  //   Bash(npm test:*)            — prefix match, ":*" means "any args"
+  //   Bash(npm test)              — exact match
+  //   Read(./src/**)              — gitignore-style globs
+  //   Edit(./src/**/*.ts)
+  //   WebFetch(domain:github.com) — domain allow-list
+  //   mcp__github__*              — wildcard for MCP server tools
+  //   Agent(Explore)              — invoke a subagent by name
+  // Precedence: deny > ask > allow. Empty arrays are fine.
+  "permissions": {
+    "defaultMode": "default",
+
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run build:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(find . -name *)",
+      "Read(./**)",
+      "Edit(./src/**)",
+      "Edit(./tests/**)",
+      "WebFetch(domain:docs.anthropic.com)",
+      "WebFetch(domain:github.com)"
+    ],
+
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Edit(./package.json)",
+      "Edit(./.github/workflows/**)"
+    ],
+
+    "deny": [
+      "Bash(rm -rf:*)",
+      "Bash(sudo:*)",
+      "Bash(curl:*)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.aws/**)",
+      "Read(~/.ssh/**)"
+    ],
+
+    // Folders OUTSIDE the project that Claude is also allowed to read/edit.
+    "additionalDirectories": [
+      "../shared-lib",
+      "~/projects/internal-docs"
+    ]
+  },
+
+  // ── Hooks ─────────────────────────────────────────────────────────────
+  // Lifecycle events fire shell commands. Each hook receives a JSON payload
+  // on stdin (session_id, tool_name, tool_input, cwd, transcript_path, …).
+  // Exit code 0 = OK, 2 = block (PreToolUse only), any other = non-blocking
+  // error logged to the user. Scripts live in .claude/hooks/.
+  //
+  // Supported events: SessionStart, SessionEnd, UserPromptSubmit,
+  //   PreToolUse, PostToolUse, Stop, SubagentStop, Notification, PreCompact.
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/security-guard.sh", "timeout": 5 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/auto-format.sh" }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/session-logger.sh" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          { "type": "command", "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/notify-stop.sh" }
+        ]
+      }
+    ]
+  },
+
+  // ── Status line ───────────────────────────────────────────────────────
+  // Script runs after every assistant turn. JSON arrives on stdin
+  // (model, workspace, session_id, transcript_path, cost, token usage…).
+  // Output to stdout = the status line. ANSI colors supported.
+  "statusLine": {
+    "type": "command",
+    "command": "$CLAUDE_PROJECT_DIR/.claude/statusline.sh",
+    "padding": 0
+  },
+
+  // ── MCP server enablement ────────────────────────────────────────────
+  // Lists which servers from .mcp.json this project should enable.
+  // Use "enableAllProjectMcpServers" to opt in to all without listing them.
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": ["context7"],
+
+  // ── Misc ──────────────────────────────────────────────────────────────
+  // Orphaned subagent worktrees older than N days are auto-removed.
+  "cleanupPeriodDays": 14,
+  "autoCompactEnabled": true
+}

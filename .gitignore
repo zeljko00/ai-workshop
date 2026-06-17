@@ -1,0 +1,21 @@
+# Claude Code — never commit any of its config / state, anywhere in the tree.
+# Patterns without a leading slash match recursively.
+.claude/
+.claude.local/
+.claudeignore
+CLAUDE.md
+CLAUDE.local.md
+
+# …except inside the Claude Code starter template, where these files
+# ARE the deliverable. Re-include them explicitly.
+!claude-template/.claude/
+!claude-template/.claude/**
+!claude-template/CLAUDE.md
+!claude-template/example-plugin/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

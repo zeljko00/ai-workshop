@@ -1,0 +1,34 @@
+# Copilot Coding Agent — Environment Setup
+#
+# This workflow prepares the container environment before the
+# Coding Agent (on github.com) starts working on assigned issues.
+# Only needed if you use the GitHub Coding Agent.
+#
+# The job MUST be named "copilot-setup-steps" exactly.
+
+name: "Copilot Setup Steps"
+on:
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      # Uncomment and customize for your project:
+
+      # - uses: actions/setup-node@v4
+      #   with:
+      #     node-version: '20'
+      #     cache: 'npm'
+      # - run: npm ci
+
+      # - uses: actions/setup-python@v5
+      #   with:
+      #     python-version: '3.12'
+      # - run: pip install -r requirements.txt

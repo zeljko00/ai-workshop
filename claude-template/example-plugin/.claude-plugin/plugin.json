@@ -1,0 +1,13 @@
+{
+  "name": "example-plugin",
+  "version": "0.1.0",
+  "description": "A minimal Claude Code plugin demonstrating the layout: a slash command, a subagent, a hook, and a bundled skill.",
+  "author": { "name": "TTCDev", "email": "ai@tttech.com" },
+  "homepage": "https://github.com/tttech/awesome-copilot",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tttech/awesome-copilot.git"
+  },
+  "license": "MIT",
+  "keywords": ["claude-code", "example", "template"]
+}
